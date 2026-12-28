@@ -1,6 +1,7 @@
 extern crate clap;
 
 mod auth;
+mod ebpf;
 mod ssh;
 mod su;
 mod sudo;
@@ -9,6 +10,7 @@ mod update;
 use clap::{App, AppSettings, Arg, SubCommand};
 
 use auth::handle_auth;
+use ebpf::{handle_ebpf_drain, handle_ebpf_init, handle_ebpf_status, handle_ebpf_teardown};
 use lib::errors::Error;
 use lib::logger::{handle_logs_all, handle_logs_for, init_logger, LogTarget};
 use log::{error, info};
@@ -82,6 +84,39 @@ fn make_app<'a, 'b>() -> App<'a, 'b> {
                             .long("level")
                             .takes_value(true)
                             .help("Filter by log level"))
+                )
+                .subcommand(
+                    SubCommand::with_name("ebpf")
+                        .about("Logs from eBPF")
+                        .arg(Arg::with_name("level")
+                            .short("l")
+                            .long("level")
+                            .takes_value(true)
+                            .help("Filter by log level"))
+                )
+        )
+        .subcommand(
+            SubCommand::with_name("drain")
+                .about("Drain events from the eBPF ring buffer")
+        )
+        .subcommand(
+            SubCommand::with_name("ebpf")
+                .about("Manage eBPF probes")
+                .setting(AppSettings::SubcommandRequiredElseHelp)
+                .subcommand(
+                    SubCommand::with_name("init")
+                        .about("Load and pin eBPF probes")
+                        .arg(Arg::with_name("force")
+                            .long("force")
+                            .help("Recreate existing pins"))
+                )
+                .subcommand(
+                    SubCommand::with_name("status")
+                        .about("Show pinned eBPF objects")
+                )
+                .subcommand(
+                    SubCommand::with_name("teardown")
+                        .about("Remove pinned eBPF objects")
                 )
         )
         .subcommand(SubCommand::with_name("sudo")
@@ -170,9 +205,32 @@ fn main() {
                     sub_m.value_of("level").or(level),
                 );
             }
+            ("ebpf", Some(sub_m)) => {
+                handle_logs_for(LogTarget::EBPF.as_str(), sub_m.value_of("level").or(level));
+            }
             _ => {
                 handle_logs_for("watchdog", level);
             }
+        }
+    } else if matches.subcommand_matches("drain").is_some() {
+        if let Err(e) = handle_ebpf_drain() {
+            println!("watchdog-drain error: {e}");
+            error!("watchdog-drain error: {}", e);
+            print_traceback(e);
+            std::process::exit(1);
+        }
+    } else if let Some(ebpf_matches) = matches.subcommand_matches("ebpf") {
+        let res = match ebpf_matches.subcommand() {
+            ("init", Some(sub_m)) => handle_ebpf_init(sub_m.is_present("force")),
+            ("status", Some(_)) => handle_ebpf_status(),
+            ("teardown", Some(_)) => handle_ebpf_teardown(),
+            _ => Ok(()),
+        };
+        if let Err(e) = res {
+            println!("watchdog-ebpf error: {e}");
+            error!("watchdog-ebpf error: {}", e);
+            print_traceback(e);
+            std::process::exit(1);
         }
     } else if let Some(_matches) = matches.subcommand_matches("sudo") {
         if let Err(e) = handle_sudo() {

@@ -3,12 +3,15 @@
 FROM rust:1-bookworm AS builder
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends musl-tools perl make gcc file binutils \
+    && apt-get install -y --no-install-recommends \
+        musl-tools perl make gcc file binutils \
+        clang llvm libbpf-dev bpftool \
     && rm -rf /var/lib/apt/lists/*
 RUN rustup target add x86_64-unknown-linux-musl
 
 WORKDIR /build
-COPY Cargo.toml Cargo.lock ./
+COPY Cargo.toml Cargo.lock build.rs ./
+COPY bpf/ bpf/
 COPY src/ src/
 
 # Enable bundled OpenSSL only in the container's copy of the manifest.

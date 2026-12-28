@@ -1,3 +1,5 @@
 target/
 config.toml
 .idea/
+bpf/vmlinux.h
+bpf/watchdog_ebpf.bpf.o

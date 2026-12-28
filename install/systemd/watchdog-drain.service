@@ -1,0 +1,6 @@
+[Unit]
+Description=Watchdog eBPF drain
+
+[Service]
+Type=oneshot
+ExecStart=/opt/watchdog/bin/watchdog drain

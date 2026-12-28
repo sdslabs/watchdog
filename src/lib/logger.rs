@@ -16,6 +16,7 @@ pub enum LogTarget {
     WATCHDOG,
     SSH,
     SU,
+    EBPF,
     Other(String),
 }
 
@@ -27,6 +28,7 @@ impl LogTarget {
             LogTarget::SSH => "ssh",
             LogTarget::SUDO => "sudo",
             LogTarget::SU => "su",
+            LogTarget::EBPF => "ebpf",
             LogTarget::WATCHDOG => "watchdog",
             LogTarget::Other(_) => "watchdog",
         }
@@ -79,7 +81,7 @@ pub fn init_logger() -> Result<(), InitError> {
 
 fn classify_target(raw_target: &str) -> String {
     match raw_target {
-        "update" | "auth" | "ssh" | "sudo" | "su" | "watchdog" => raw_target.to_string(),
+        "update" | "auth" | "ssh" | "sudo" | "su" | "ebpf" | "watchdog" => raw_target.to_string(),
         _ => "dependencies".to_string(), // Third-party logs go here
     }
 }

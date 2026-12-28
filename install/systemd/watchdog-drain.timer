@@ -1,0 +1,10 @@
+[Unit]
+Description=Watchdog eBPF drain timer
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
