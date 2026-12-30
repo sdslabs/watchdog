@@ -79,7 +79,15 @@ fn dispatch_alerts(alerts: Vec<EbpfAlert>) {
     }
 }
 
+fn ebpf_disabled() -> bool {
+    matches!(read_config(), Ok(c) if !c.use_ebpf)
+}
+
 pub fn handle_ebpf_init(force: bool) -> Result<()> {
+    if ebpf_disabled() {
+        println!("use_ebpf is false; skipping init");
+        return Ok(());
+    }
     if probe::load_and_pin(force)? {
         info!(target: LogTarget::EBPF.as_str(), "pinned to {}", probe::PIN_DIR);
         println!("pinned to {}", probe::PIN_DIR);
@@ -90,7 +98,7 @@ pub fn handle_ebpf_init(force: bool) -> Result<()> {
 }
 
 pub fn handle_ebpf_drain() -> Result<()> {
-    if !probe::is_pinned() {
+    if ebpf_disabled() || !probe::is_pinned() {
         return Ok(());
     }
     let _lock = probe::acquire_drain_lock()?;

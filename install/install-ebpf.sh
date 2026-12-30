@@ -8,10 +8,13 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-BIN_SRC="${WATCHDOG_BIN_SRC:-$REPO_DIR/target/release/watchdog}"
 BIN_DST="/opt/watchdog/bin/watchdog"
+BIN_SRC="${WATCHDOG_BIN_SRC:-$REPO_DIR/target/release/watchdog}"
 
-if [ ! -x "$BIN_SRC" ]; then
+mkdir -p /opt/watchdog/bin /opt/watchdog/custom-logs
+if [ -x "$BIN_SRC" ]; then
+    install -m 700 "$BIN_SRC" "$BIN_DST"
+elif [ ! -x "$BIN_DST" ]; then
     echo "$BIN_SRC not found (build it or set WATCHDOG_BIN_SRC)" >&2
     exit 1
 fi
@@ -19,9 +22,6 @@ fi
 if ! mountpoint -q /sys/fs/bpf; then
     mount -t bpf bpffs /sys/fs/bpf
 fi
-
-mkdir -p /opt/watchdog/bin /opt/watchdog/custom-logs
-install -m 700 "$BIN_SRC" "$BIN_DST"
 
 "$BIN_DST" ebpf init --force
 

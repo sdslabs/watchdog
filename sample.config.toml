@@ -8,6 +8,9 @@ cache_path = 'path/to/cache'
 # and deleted regardless of this flag.
 create_user_dir = false
 
+# Use eBPF monitoring for sudo/su instead of legacy PAM handlers.
+use_ebpf = false
+
 # Keyhouse repository configuration
 [keyhouse]
 
