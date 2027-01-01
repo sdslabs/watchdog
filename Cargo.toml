@@ -52,6 +52,7 @@ assets = [
     ["install/pam-install-su.py", "opt/watchdog/install/pam-install-su.py", "755"],
     ["install/pam-install-ssh.py", "opt/watchdog/install/pam-install-ssh.py", "755"],
     ["install/install.sh", "opt/watchdog/install/install.sh", "755"],
+    ["install/check-ebpf.py", "opt/watchdog/install/check-ebpf.py", "755"],
     ["install/install-ebpf.sh", "opt/watchdog/install/install-ebpf.sh", "755"],
     ["install/uninstall-ebpf.sh", "opt/watchdog/install/uninstall-ebpf.sh", "755"],
     ["install/systemd/watchdog-init.service", "opt/watchdog/install/systemd/watchdog-init.service", "644"],

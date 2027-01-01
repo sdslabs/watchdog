@@ -5,20 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 CONFIG_PATH="/opt/watchdog/config.toml"
-USE_EBPF="false"
-if [ -f "$CONFIG_PATH" ]; then
-    USE_EBPF="$(python3 - "$CONFIG_PATH" <<'PY'
-import re, sys
-text = open(sys.argv[1]).read()
-try:
-    import tomllib
-    print("true" if tomllib.loads(text).get("use_ebpf") is True else "false")
-except ImportError:
-    m = re.search(r'^\s*use_ebpf\s*=\s*(true|false)\b', text, re.M)
-    print(m.group(1) if m else "false")
-PY
-)"
-fi
+USE_EBPF="$(python3 "$SCRIPT_DIR/check-ebpf.py" "$CONFIG_PATH")"
 
 # edit `sshd_config` file
 cp /etc/ssh/sshd_config /etc/ssh/sshd_config.watchdog.bak

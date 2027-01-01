@@ -53,6 +53,7 @@ package() {
 	install -Dm755 install/pam-install-su.py "$pkgdir/opt/watchdog/install/pam-install-su.py"
 	install -Dm755 install/pam-install-ssh.py "$pkgdir/opt/watchdog/install/pam-install-ssh.py"
 	install -Dm755 install/install.sh "$pkgdir/opt/watchdog/install/install.sh"
+	install -Dm755 install/check-ebpf.py "$pkgdir/opt/watchdog/install/check-ebpf.py"
 	install -Dm755 install/install-ebpf.sh "$pkgdir/opt/watchdog/install/install-ebpf.sh"
 	install -Dm755 install/uninstall-ebpf.sh "$pkgdir/opt/watchdog/install/uninstall-ebpf.sh"
 	install -Dm644 install/systemd/watchdog-init.service "$pkgdir/opt/watchdog/install/systemd/watchdog-init.service"
