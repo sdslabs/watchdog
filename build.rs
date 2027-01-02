@@ -3,6 +3,14 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+fn bpftool_works(candidate: &Path) -> bool {
+    Command::new(candidate)
+        .arg("version")
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false)
+}
+
 fn find_bpftool() -> Option<PathBuf> {
     if let Ok(path) = env::var("BPFTOOL") {
         let p = PathBuf::from(path);
@@ -10,18 +18,25 @@ fn find_bpftool() -> Option<PathBuf> {
             return Some(p);
         }
     }
-    if Command::new("bpftool")
-        .arg("version")
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
-    {
+    if bpftool_works(Path::new("bpftool")) {
         return Some(PathBuf::from("bpftool"));
+    }
+    for path in [
+        "/usr/sbin/bpftool",
+        "/sbin/bpftool",
+        "/usr/bin/bpftool",
+        "/usr/local/sbin/bpftool",
+        "/usr/local/bin/bpftool",
+    ] {
+        let candidate = Path::new(path);
+        if candidate.is_file() && bpftool_works(candidate) {
+            return Some(candidate.to_path_buf());
+        }
     }
     if let Ok(entries) = fs::read_dir("/usr/lib/linux-tools") {
         for entry in entries.flatten() {
             let candidate = entry.path().join("bpftool");
-            if candidate.is_file() {
+            if candidate.is_file() && bpftool_works(&candidate) {
                 return Some(candidate);
             }
         }

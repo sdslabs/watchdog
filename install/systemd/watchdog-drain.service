@@ -3,4 +3,5 @@ Description=Watchdog eBPF drain
 
 [Service]
 Type=oneshot
+KillMode=process
 ExecStart=/opt/watchdog/bin/watchdog drain

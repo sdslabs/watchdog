@@ -193,7 +193,20 @@ pub fn format_event(evt: &WatchdogEvent) -> (String, Option<EbpfAlert>) {
                 comm,
                 evt.spawned_child
             );
-            (line, None)
+            let alert = EbpfAlert {
+                kind: EbpfAlertKind::PrivExit,
+                auid_user,
+                uid_user,
+                euid_user,
+                pid: evt.pid,
+                root_pid: evt.root_pid,
+                exit_code: evt.exit_code,
+                bin: comm.clone(),
+                filename,
+                cmdline,
+                comm,
+            };
+            (line, Some(alert))
         }
     } else {
         (
