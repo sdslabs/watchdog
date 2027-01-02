@@ -28,6 +28,8 @@ pub struct Config {
     pub cache_path: PathBuf,
     #[serde(default = "Config::default_create_user_dir")]
     pub create_user_dir: bool,
+    #[serde(default = "Config::default_use_ebpf")]
+    pub use_ebpf: bool,
 }
 
 impl Config {
@@ -36,6 +38,10 @@ impl Config {
     }
 
     pub fn default_create_user_dir() -> bool {
+        false
+    }
+
+    pub fn default_use_ebpf() -> bool {
         false
     }
 }
@@ -82,6 +88,9 @@ pub fn set_config_value(key: &str, val: &str) -> Result<()> {
         "create_user_dir" => {
             doc["create_user_dir"] = value(val == "true");
         }
+        "use_ebpf" => {
+            doc["use_ebpf"] = value(val == "true");
+        }
         _ => {
             return Err("Invalid Key passed".into());
         }
@@ -95,8 +104,8 @@ pub fn get_config_value(key: &str) -> Result<String> {
     let doc = toml_str.parse::<Document>().chain_err(|| {
         "Invalid TOML file. Please reverify if /opt/watchdog/config.toml is a valid toml file."
     })?;
-    if key == "create_user_dir" {
-        return match doc["create_user_dir"].as_bool() {
+    if key == "create_user_dir" || key == "use_ebpf" {
+        return match doc[key].as_bool() {
             Some(enabled) => Ok(enabled.to_string()),
             None => Err("config.toml file doesn't contain that key.".into()),
         };
@@ -119,5 +128,34 @@ pub fn get_config_value(key: &str) -> Result<String> {
     match val {
         Some(s) => Ok(String::from(s)),
         None => Err("config.toml file doesn't contain that key.".into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Config;
+
+    const BASE_TOML: &str = r#"
+hostname = 'test-host'
+[keyhouse]
+base_url = 'https://example.com'
+token = 'tok'
+[notifiers]
+token = 'bot_token'
+channel = 'C0123456789'
+[logging]
+debug = 'true'
+offset = '+0:00'
+verbosity = 'v'
+"#;
+
+    #[test]
+    fn use_ebpf_defaults_to_false_and_parses_true() {
+        let default_cfg: Config = toml::from_str(BASE_TOML).expect("valid config");
+        assert!(!default_cfg.use_ebpf);
+
+        let enabled_toml = format!("use_ebpf = true\n{}", BASE_TOML);
+        let enabled_cfg: Config = toml::from_str(&enabled_toml).expect("valid config");
+        assert!(enabled_cfg.use_ebpf);
     }
 }

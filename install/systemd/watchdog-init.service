@@ -1,0 +1,12 @@
+[Unit]
+Description=Watchdog eBPF init
+After=local-fs.target sys-fs-bpf.mount
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/watchdog/bin/watchdog ebpf init --force
+ExecStop=/opt/watchdog/bin/watchdog ebpf teardown
+
+[Install]
+WantedBy=multi-user.target

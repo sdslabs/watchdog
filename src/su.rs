@@ -23,6 +23,9 @@ pub fn handle_su() -> Result<()> {
     info!(target: LogTarget::SU.as_str(), "PAM_TYPE: {}", pam_type);
     if pam_type == "open_session" {
         let config = read_config()?;
+        if config.use_ebpf {
+            return Ok(());
+        }
         init(&config)?;
         match fork() {
             Ok(ForkResult::Parent { .. }) => {}

@@ -19,6 +19,9 @@ pub fn handle_sudo() -> Result<()> {
     info!(target: LogTarget::SUDO.as_str(), "PAM_TYPE: {}", pam_type);
     if pam_type == "open_session" {
         let config = read_config()?;
+        if config.use_ebpf {
+            return Ok(());
+        }
         init(&config)?;
         info!(target: LogTarget::SUDO.as_str(), "Logging successful");
         match fork() {

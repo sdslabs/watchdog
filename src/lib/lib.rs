@@ -1,5 +1,6 @@
 pub mod config;
 pub mod constants;
+pub mod ebpf;
 pub mod environment;
 pub mod init;
 pub mod keyhouse;

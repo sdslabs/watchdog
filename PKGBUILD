@@ -6,7 +6,7 @@ arch=('x86_64')
 url="https://github.com/sdslabs/watchdog"
 license=('MIT')
 depends=('pam' 'python' 'openssh')
-makedepends=('bash')
+makedepends=('bash' 'rust' 'clang' 'llvm' 'libbpf' 'bpf')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')  #TODO replace this hash
 
@@ -23,6 +23,7 @@ package() {
 	install -d -m755 "$pkgdir/opt/watchdog/logs"
 	install -d -m755 "$pkgdir/opt/watchdog/custom-logs"
 	install -d -m755 "$pkgdir/opt/watchdog/install"
+	install -d -m755 "$pkgdir/opt/watchdog/install/systemd"
 	install -d -m755 "$pkgdir/usr/bin"
 	echo "Created directories"
 
@@ -43,6 +44,7 @@ package() {
 	install -Dm600 /dev/null "$pkgdir/opt/watchdog/custom-logs/su.logs"
 	install -Dm600 /dev/null "$pkgdir/opt/watchdog/custom-logs/ssh.logs"
 	install -Dm600 /dev/null "$pkgdir/opt/watchdog/custom-logs/auth.logs"
+	install -Dm600 /dev/null "$pkgdir/opt/watchdog/custom-logs/ebpf.logs"
 	echo "Created log files"
 
 	#Copy PAM and SSH modification scripts
@@ -51,6 +53,12 @@ package() {
 	install -Dm755 install/pam-install-su.py "$pkgdir/opt/watchdog/install/pam-install-su.py"
 	install -Dm755 install/pam-install-ssh.py "$pkgdir/opt/watchdog/install/pam-install-ssh.py"
 	install -Dm755 install/install.sh "$pkgdir/opt/watchdog/install/install.sh"
+	install -Dm755 install/check-ebpf.py "$pkgdir/opt/watchdog/install/check-ebpf.py"
+	install -Dm755 install/install-ebpf.sh "$pkgdir/opt/watchdog/install/install-ebpf.sh"
+	install -Dm755 install/uninstall-ebpf.sh "$pkgdir/opt/watchdog/install/uninstall-ebpf.sh"
+	install -Dm644 install/systemd/watchdog-init.service "$pkgdir/opt/watchdog/install/systemd/watchdog-init.service"
+	install -Dm644 install/systemd/watchdog-drain.service "$pkgdir/opt/watchdog/install/systemd/watchdog-drain.service"
+	install -Dm644 install/systemd/watchdog-drain.timer "$pkgdir/opt/watchdog/install/systemd/watchdog-drain.timer"
 	echo "Copied post-install scripts"
 
 	#Create symlink

@@ -2,6 +2,10 @@
 **
 !Cargo.toml
 !Cargo.lock
+!build.rs
+!bpf
+!bpf/watchdog_ebpf.bpf.c
+!bpf/vmlinux.h
 !src
 !src/**
 !Dockerfile

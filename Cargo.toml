@@ -23,6 +23,8 @@ lazy_static = "1.5.0"
 regex = "1.11.1"
 watchdog_utils_II= "*"
 tokio = { version = "^1.37", features = ["rt-multi-thread"] }
+aya = "0.16.0"
+libc = "0.2"
 
 [[ bin ]]
 name = "watchdog"
@@ -50,5 +52,11 @@ assets = [
     ["install/pam-install-su.py", "opt/watchdog/install/pam-install-su.py", "755"],
     ["install/pam-install-ssh.py", "opt/watchdog/install/pam-install-ssh.py", "755"],
     ["install/install.sh", "opt/watchdog/install/install.sh", "755"],
+    ["install/check-ebpf.py", "opt/watchdog/install/check-ebpf.py", "755"],
+    ["install/install-ebpf.sh", "opt/watchdog/install/install-ebpf.sh", "755"],
+    ["install/uninstall-ebpf.sh", "opt/watchdog/install/uninstall-ebpf.sh", "755"],
+    ["install/systemd/watchdog-init.service", "opt/watchdog/install/systemd/watchdog-init.service", "644"],
+    ["install/systemd/watchdog-drain.service", "opt/watchdog/install/systemd/watchdog-drain.service", "644"],
+    ["install/systemd/watchdog-drain.timer", "opt/watchdog/install/systemd/watchdog-drain.timer", "644"],
 ]
 maintainer-scripts = "install/"
